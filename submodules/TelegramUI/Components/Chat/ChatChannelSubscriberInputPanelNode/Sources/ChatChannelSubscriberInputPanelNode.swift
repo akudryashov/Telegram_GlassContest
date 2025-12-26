@@ -178,7 +178,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
     
     public override init() {
         /*self.button = HighlightableButton()
-        self.buttonBackgroundView = GlassBackgroundView()
+        self.buttonBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.buttonBackgroundView.isUserInteractionEnabled = false
         self.buttonTitle = ImmediateTextNode()
         self.buttonTitle.isUserInteractionEnabled = false
@@ -188,7 +188,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         self.buttonBackgroundView.contentView.addSubview(self.button)
         
         self.helpButton = HighlightableButton()
-        self.helpButtonBackgroundView = GlassBackgroundView()
+        self.helpButtonBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.helpButtonBackgroundView.isUserInteractionEnabled = false
         self.helpButtonIconView = GlassBackgroundView.ContentImageView()
         self.helpButtonBackgroundView.contentView.addSubview(self.helpButtonIconView)
@@ -196,7 +196,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         self.helpButtonBackgroundView.isHidden = true
         
         self.giftButton = HighlightableButton()
-        self.giftButtonBackgroundView = GlassBackgroundView()
+        self.giftButtonBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.giftButtonBackgroundView.isUserInteractionEnabled = false
         self.giftButtonIconView = GlassBackgroundView.ContentImageView()
         self.giftButtonBackgroundView.contentView.addSubview(self.giftButtonIconView)
@@ -204,7 +204,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         self.giftButtonBackgroundView.isHidden = true
         
         self.suggestedPostButton = HighlightableButton()
-        self.suggestedPostButtonBackgroundView = GlassBackgroundView()
+        self.suggestedPostButtonBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.suggestedPostButtonBackgroundView.isUserInteractionEnabled = false
         self.suggestedPostButtonIconView = GlassBackgroundView.ContentImageView()
         self.suggestedPostButtonBackgroundView.contentView.addSubview(self.suggestedPostButtonIconView)

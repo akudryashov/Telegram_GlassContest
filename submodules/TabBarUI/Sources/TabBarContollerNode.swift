@@ -49,11 +49,12 @@ final class TabBarControllerNode: ASDisplayNode {
             self.onLayout?()
         }
     }
-    
+
     private var theme: PresentationTheme
     private let itemSelected: (Int, Bool, [ASDisplayNode]) -> Void
     private let contextAction: (Int, ContextExtractedContentContainingView, ContextGesture) -> Void
     
+    private let contollerView: UIView
     private let tabBarView = ComponentView<Empty>()
     
     private let disabledOverlayNode: ASDisplayNode
@@ -79,9 +80,9 @@ final class TabBarControllerNode: ASDisplayNode {
         self.currentControllerNode = node
         if let currentControllerNode = self.currentControllerNode {
             if let previousNode {
-                self.insertSubnode(currentControllerNode, aboveSubnode: previousNode)
+                contollerView.insertSubview(currentControllerNode.view, aboveSubview: previousNode.view)
             } else {
-                self.insertSubnode(currentControllerNode, at: 0)
+                contollerView.insertSubview(currentControllerNode.view, at: 0)
             }
             if let tabBarView = self.tabBarView.view {
                 self.view.bringSubviewToFront(tabBarView)
@@ -105,8 +106,10 @@ final class TabBarControllerNode: ASDisplayNode {
         self.toolbarActionSelected = toolbarActionSelected
         self.disabledPressed = disabledPressed
         
+        contollerView = ProxyRenderable.makeView(sharedLayerID: .tabbarController)
+
         super.init()
-        
+    
         self.setViewBlock({
             return View(frame: CGRect())
         })
@@ -124,7 +127,7 @@ final class TabBarControllerNode: ASDisplayNode {
         }
         
         self.backgroundColor = theme.list.plainBackgroundColor
-        
+        view.addSubview(contollerView)
         //self.addSubnode(self.tabBarNode)
         //self.addSubnode(self.disabledOverlayNode)
     }
@@ -163,6 +166,7 @@ final class TabBarControllerNode: ASDisplayNode {
     }
     
     func containerLayoutUpdated(_ layout: ContainerViewLayout, toolbar: Toolbar?, transition: ContainedViewLayoutTransition) -> CGFloat {
+        contollerView.frame = CGRect(origin: .zero, size: layout.size)
         let params = Params(layout: layout, toolbar: toolbar, isTabBarHidden: self.tabBarHidden)
         if let layoutResult = self.layoutResult, layoutResult.params == params {
             return layoutResult.bottomInset

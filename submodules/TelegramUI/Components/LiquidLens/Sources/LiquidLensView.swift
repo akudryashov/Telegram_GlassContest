@@ -60,28 +60,17 @@ private final class RestingBackgroundView: UIVisualEffectView {
 public final class LiquidLensView: UIView {
     private struct Params: Equatable {
         var size: CGSize
+        var velocityX: CGFloat
         var selectionX: CGFloat
         var selectionWidth: CGFloat
         var isDark: Bool
         var isLifted: Bool
-
-        init(size: CGSize, selectionX: CGFloat, selectionWidth: CGFloat, isDark: Bool, isLifted: Bool) {
-            self.size = size
-            self.selectionX = selectionX
-            self.selectionWidth = selectionWidth
-            self.isLifted = isLifted
-            self.isDark = isDark
-        }
     }
 
     private struct LensParams: Equatable {
         var baseFrame: CGRect
+        var velocityX: CGFloat
         var isLifted: Bool
-
-        init(baseFrame: CGRect, isLifted: Bool) {
-            self.baseFrame = baseFrame
-            self.isLifted = isLifted
-        }
     }
 
     private let containerView: UIView
@@ -92,7 +81,8 @@ public final class LiquidLensView: UIView {
     private let liftedContainerView: UIView
     public let contentView: UIView
     private let restingBackgroundView: RestingBackgroundView
-    
+
+    private var m26SelectorNode: M26SelectorNode?
     private var legacySelectionView: GlassBackgroundView.ContentImageView?
     private var legacyContentMaskView: UIView?
     private var legacyContentMaskBlobView: UIImageView?
@@ -117,15 +107,15 @@ public final class LiquidLensView: UIView {
         return self.params?.selectionWidth
     }
 
-    override public init(frame: CGRect) {
+    public init(frame: CGRect, parentLayerID: MetalSharedLayerID?, storageLayerID: MetalSharedLayerID? = nil) {
         self.containerView = UIView()
         
         self.backgroundContainerContainer = UIView()
         self.backgroundContainer = GlassBackgroundContainerView()
         
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: parentLayerID, storageLayerID: storageLayerID)
         
-        self.contentView = UIView()
+        self.contentView = ProxyRenderable.makeView(sharedLayerID: .tabbarButtons)
         self.liftedContainerView = UIView()
 
         self.restingBackgroundView = RestingBackgroundView()
@@ -139,7 +129,8 @@ public final class LiquidLensView: UIView {
         self.backgroundView.contentView.addSubview(self.containerView)
         self.containerView.isUserInteractionEnabled = false
         
-        if #available(iOS 26.0, *) {
+        // XXX: use 26+
+        if #available(iOS 27.0, *) {
             if let viewClass = NSClassFromString("_UILiquidLensView") as AnyObject as? NSObjectProtocol {
                 let allocSelector = NSSelectorFromString("alloc")
                 let initSelector = NSSelectorFromString("initWithRestingBackground:")
@@ -192,10 +183,25 @@ public final class LiquidLensView: UIView {
             
             lensView.setValue(UIColor(white: 0.0, alpha: 0.1), forKey: "restingBackgroundColor")
         } else {
-            let legacySelectionView = GlassBackgroundView.ContentImageView()
-            self.legacySelectionView = legacySelectionView
-            self.backgroundView.contentView.insertSubview(legacySelectionView, at: 0)
-            
+            struct ParentLayerNotFound: Error {}
+            do {
+                let parentLayerID = try parentLayerID.get(elseThrow: ParentLayerNotFound())
+                
+                let m26SelectorNode = try M26SelectorNode(
+                    backgroundLayerID: parentLayerID,
+                    localLayerIDs: [
+                        storageLayerID,
+                        .tabbarButtons,
+                    ].nonull()
+                )
+                self.m26SelectorNode = m26SelectorNode
+                self.backgroundView.contentView.insertSubview(m26SelectorNode.view, at: 0)
+            } catch {
+                let legacySelectionView = GlassBackgroundView.ContentImageView()
+                self.legacySelectionView = legacySelectionView
+                self.backgroundView.contentView.insertSubview(legacySelectionView, at: 0)
+            }
+
             let legacyContentMaskView = UIView()
             legacyContentMaskView.backgroundColor = .white
             self.legacyContentMaskView = legacyContentMaskView
@@ -223,8 +229,8 @@ public final class LiquidLensView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    public func update(size: CGSize, selectionX: CGFloat, selectionWidth: CGFloat, isDark: Bool, isLifted: Bool, transition: ComponentTransition) {
-        let params = Params(size: size, selectionX: selectionX, selectionWidth: selectionWidth, isDark: isDark, isLifted: isLifted)
+    public func update(size: CGSize, velocityX: CGFloat, selectionX: CGFloat, selectionWidth: CGFloat, isDark: Bool, isLifted: Bool, transition: ComponentTransition) {
+        let params = Params(size: size, velocityX: velocityX, selectionX: selectionX, selectionWidth: selectionWidth, isDark: isDark, isLifted: isLifted)
         if self.params == params {
             return
         }
@@ -303,13 +309,12 @@ public final class LiquidLensView: UIView {
         if self.isApplyingLensParams {
             return
         }
-        guard let lensView = self.lensView else {
-            return
-        }
         guard let params = self.appliedLensParams else {
             return
         }
-        lensView.center = CGPoint(x: params.baseFrame.midX, y: params.baseFrame.midY)
+        let center = CGPoint(x: params.baseFrame.midX, y: params.baseFrame.midY)
+        lensView?.center = center
+        m26SelectorNode?.updateLiftedPosition(center: center, velocityX: params.velocityX)
     }
 
     private func update(params: Params, transition: ComponentTransition) {
@@ -326,12 +331,13 @@ public final class LiquidLensView: UIView {
         
         transition.setFrame(view: self.backgroundView, frame: CGRect(origin: CGPoint(), size: params.size))
         self.backgroundView.update(size: params.size, cornerRadius: params.size.height * 0.5, isDark: params.isDark, tintColor: GlassBackgroundView.TintColor.init(kind: .panel, color: UIColor(white: params.isDark ? 0.0 : 1.0, alpha: 0.6)), isInteractive: true, transition: transition)
+        self.backgroundView.update(touchX: params.isLifted ? (params.selectionX + params.selectionWidth / 2.0) : nil)
         
         transition.setFrame(view: self.contentView, frame: CGRect(origin: CGPoint(), size: params.size))
         transition.setFrame(view: self.liftedContainerView, frame: CGRect(origin: CGPoint(), size: params.size))
 
         let baseLensFrame = CGRect(origin: CGPoint(x: max(0.0, min(params.selectionX, params.size.width - params.selectionWidth)), y: 0.0), size: CGSize(width: params.selectionWidth, height: params.size.height))
-        self.updateLens(params: LensParams(baseFrame: baseLensFrame, isLifted: params.isLifted), animated: !transition.animation.isImmediate)
+        self.updateLens(params: LensParams(baseFrame: baseLensFrame, velocityX: params.velocityX, isLifted: params.isLifted), animated: !transition.animation.isImmediate)
         
         if let legacyContentMaskView = self.legacyContentMaskView {
             transition.setFrame(view: legacyContentMaskView, frame: CGRect(origin: CGPoint(), size: params.size))
@@ -350,6 +356,12 @@ public final class LiquidLensView: UIView {
             
             legacySelectionView.tintColor = UIColor(white: params.isDark ? 1.0 : 0.0, alpha: params.isDark ? 0.1 : 0.075)
             transition.setFrame(view: legacySelectionView, frame: effectiveLensFrame)
+        }
+
+        if let m26SelectorNode {
+            m26SelectorNode.updateColor(isDark: params.isDark)
+            m26SelectorNode.updateParent(size: params.size)
+            m26SelectorNode.updateSelector(frame: baseLensFrame.insetBy(dx: 4.0, dy: 4.0), velocityX: params.velocityX, isLifted: params.isLifted)
         }
 
         transition.setFrame(view: self.restingBackgroundView, frame: CGRect(origin: CGPoint(), size: params.size))

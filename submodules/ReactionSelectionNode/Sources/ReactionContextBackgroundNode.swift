@@ -77,7 +77,7 @@ final class ReactionContextBackgroundNode: ASDisplayNode {
         
         self.backgroundView = BlurredBackgroundView(color: nil, enableBlur: true)
         if glass != nil {
-            self.glassBackgroundView = (GlassBackgroundContainerView(), GlassBackgroundView())
+            self.glassBackgroundView = (GlassBackgroundContainerView(), GlassBackgroundView(frame: CGRect(), parentLayerID: nil))
         } else {
             self.glassBackgroundView = nil
         }

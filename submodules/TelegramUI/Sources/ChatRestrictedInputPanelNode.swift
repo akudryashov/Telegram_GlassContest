@@ -26,7 +26,7 @@ final class ChatRestrictedInputPanelNode: ChatInputPanelNode {
     private var presentationInterfaceState: ChatPresentationInterfaceState?
     
     override init() {
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         
         self.textNode = ImmediateTextNode()
         self.textNode.maximumNumberOfLines = 2

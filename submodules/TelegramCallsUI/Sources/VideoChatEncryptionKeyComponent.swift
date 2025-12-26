@@ -507,7 +507,7 @@ final class VideoChatEncryptionKeyComponent: Component {
     final class View: UIView {
         private let containerView: UIView
         private var emojiItems: [ComponentView<Empty>] = []
-        private let backgroundView = GlassBackgroundView()
+        private let backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         private let collapsedText = ComponentView<Empty>()
         private let expandedText = ComponentView<Empty>()
         private let expandedSeparatorLayer = SimpleLayer()

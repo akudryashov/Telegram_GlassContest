@@ -141,10 +141,10 @@ public final class LocationMapHeaderNode: ASDisplayNode {
         self.shadowNode.image = generateShadowImage(theme: presentationData.theme, highlighted: false)
         
         if glass {
-            self.optionsBackgroundView = GlassBackgroundView()
+            self.optionsBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             self.optionsBackgroundNode.image = nil
             
-            self.placesBackgroundView = GlassBackgroundView()
+            self.placesBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             self.placesBackgroundNode.image = nil
         } else {
             self.optionsBackgroundView = nil
@@ -435,7 +435,7 @@ public final class LocationOptionsComponent: Component {
         
         public override init(frame: CGRect) {
             self.containerView = GlassBackgroundContainerView()
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             self.clippingView = UIView()
             self.clippingView.clipsToBounds = true
             

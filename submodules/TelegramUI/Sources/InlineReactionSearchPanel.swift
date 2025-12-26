@@ -498,7 +498,7 @@ final class InlineReactionSearchPanel: ChatInputContextPanelNode {
     init(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, fontSize: PresentationFontSize, peerId: PeerId?, chatPresentationContext: ChatPresentationContext) {
         self.containerNode = ASDisplayNode()
         
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.backgroundContainerNode = ASDisplayNode()
         
         self.stickersNode = InlineReactionSearchStickersNode(context: context, theme: theme, strings: strings, peerId: peerId)

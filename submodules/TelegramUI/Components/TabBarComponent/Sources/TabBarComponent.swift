@@ -16,7 +16,10 @@ import AppBundle
 private final class TabSelectionRecognizer: UIGestureRecognizer {
     private var initialLocation: CGPoint?
     private var currentLocation: CGPoint?
-    
+    private var currentTime: TimeInterval = .zero
+
+    var currentVelocity: CGPoint = .zero
+
     override init(target: Any?, action: Selector?) {
         super.init(target: target, action: action)
         
@@ -37,6 +40,8 @@ private final class TabSelectionRecognizer: UIGestureRecognizer {
             self.initialLocation = touches.first?.location(in: self.view)
         }
         self.currentLocation = self.initialLocation
+        self.currentVelocity = .zero
+        self.currentTime = CACurrentMediaTime()
         
         self.state = .began
     }
@@ -44,19 +49,31 @@ private final class TabSelectionRecognizer: UIGestureRecognizer {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesEnded(touches, with: event)
         
+        self.currentVelocity = .zero
         self.state = .ended
     }
     
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesCancelled(touches, with: event)
         
+        self.currentVelocity = .zero
         self.state = .cancelled
     }
     
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesMoved(touches, with: event)
-        
-        self.currentLocation = touches.first?.location(in: self.view)
+
+        let nextLocation = touches.first?.location(in: self.view)
+        let nextTime = CACurrentMediaTime()
+        let delta = nextTime - currentTime
+        if let currentLocation, let nextLocation, delta > 0 {
+            currentVelocity = CGPoint(x: nextLocation.x - currentLocation.x, y: nextLocation.y - currentLocation.y)
+                .scaled(1.0 / delta)
+        } else {
+            currentVelocity = .zero
+        }
+        self.currentLocation = nextLocation
+        self.currentTime = nextTime
         
         self.state = .changed
     }
@@ -74,7 +91,7 @@ public final class TabBarSearchView: UIView {
     private let iconView: GlassBackgroundView.ContentImageView
     
     override public init(frame: CGRect) {
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.iconView = GlassBackgroundView.ContentImageView()
 
         super.init(frame: frame)
@@ -182,7 +199,7 @@ public final class TabBarComponent: Component {
         private var overrideSelectedItemId: AnyHashable?
         
         public override init(frame: CGRect) {
-            self.liquidLensView = LiquidLensView()
+            self.liquidLensView = LiquidLensView(frame: CGRect(), parentLayerID: .tabbarController, storageLayerID: .tabbar)
             
             self.contextGestureContainerView = ContextControllerSourceView()
             self.contextGestureContainerView.isGestureEnabled = true
@@ -430,7 +447,6 @@ public final class TabBarComponent: Component {
                     if itemComponentView.superview == nil {
                         itemComponentView.isUserInteractionEnabled = false
                         selectedItemComponentView.isUserInteractionEnabled = false
-
                         self.liquidLensView.contentView.addSubview(itemComponentView)
                         self.liquidLensView.selectedContentView.addSubview(selectedItemComponentView)
                     }
@@ -466,16 +482,16 @@ public final class TabBarComponent: Component {
 
             transition.setFrame(view: self.liquidLensView, frame: CGRect(origin: CGPoint(), size: size))
             
-            let lensSelection: (x: CGFloat, width: CGFloat)
+            let lensSelection: (x: CGFloat, width: CGFloat, velocityX: CGFloat)
             if let selectionGestureState = self.selectionGestureState {
-                lensSelection = (selectionGestureState.currentX, itemSize.width + innerInset * 2.0)
+                lensSelection = (selectionGestureState.currentX, itemSize.width + innerInset * 2.0, tabSelectionRecognizer?.currentVelocity.x ?? 0)
             } else if let selectionFrame {
-                lensSelection = (selectionFrame.minX - innerInset, itemSize.width + innerInset * 2.0)
+                lensSelection = (selectionFrame.minX - innerInset, itemSize.width + innerInset * 2.0, 0)
             } else {
-                lensSelection = (0.0, itemSize.width)
+                lensSelection = (0.0, itemSize.width, 0)
             }
 
-            self.liquidLensView.update(size: size, selectionX: lensSelection.x, selectionWidth: lensSelection.width, isDark: component.theme.overallDarkAppearance, isLifted: self.selectionGestureState != nil, transition: transition)
+            self.liquidLensView.update(size: size, velocityX: lensSelection.velocityX, selectionX: lensSelection.x, selectionWidth: lensSelection.width, isDark: component.theme.overallDarkAppearance, isLifted: self.selectionGestureState != nil, transition: transition)
 
             return size
         }
@@ -689,6 +705,7 @@ private final class ItemComponent: Component {
             let titleFrame = CGRect(origin: CGPoint(x: floor((availableSize.width - titleSize.width) * 0.5), y: availableSize.height - 8.0 - titleSize.height), size: titleSize)
             if let titleView = self.title.view {
                 if titleView.superview == nil {
+                    titleView.layer.isGeometryFlipped = true
                     self.contextContainerView.contentView.addSubview(titleView)
                 }
                 titleView.frame = titleFrame

@@ -348,7 +348,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
             self.backgroundNode.backgroundColor = self.presentationData.theme.list.plainBackgroundColor
             
             if case .glass = controller.style, !"".isEmpty {
-                self.backgroundView = GlassBackgroundView()
+                self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             } else {
                 self.backgroundView = nil
             }
@@ -3989,7 +3989,7 @@ private class SelectedButtonNode: HighlightTrackingButtonNode {
         self.containerView = UIView()
         
         if glass {
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             self.background = nil
         } else {
             let background = ASImageNode()

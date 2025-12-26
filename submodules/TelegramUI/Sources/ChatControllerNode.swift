@@ -112,6 +112,9 @@ class ChatNodeContainer: ASDisplayNode {
     
     override init() {
         super.init()
+        setViewBlock {
+            ProxyRenderable.makeView(sharedLayerID: .chat)
+        }
     }
 }
 

@@ -43,7 +43,7 @@ final class StarReactionButtonBadgeComponent: Component {
         private weak var state: EmptyComponentState?
         
         override init(frame: CGRect) {
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             
             super.init(frame: frame)
             
@@ -162,7 +162,7 @@ final class StarReactionButtonComponent: Component {
         
         override init(frame: CGRect) {
             self.containerView = UIView()
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             self.backgroundMaskView = UIView()
             
             self.backgroundEffectLayer = StarsParticleEffectLayer()

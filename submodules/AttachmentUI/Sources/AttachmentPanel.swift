@@ -1923,7 +1923,7 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate {
             if let current = self.backgroundView {
                 backgroundView = current
             } else {
-                backgroundView = GlassBackgroundView()
+                backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
                 self.containerNode.view.addSubview(backgroundView)
                 self.containerNode.view.addSubview(self.scrollNode.view)
                 self.backgroundView = backgroundView

@@ -1065,7 +1065,7 @@ public class AttachmentController: ViewController, MinimizableController {
                         containerView.frame = targetFrame
                         self.view.addSubview(containerView)
                         
-                        let localGlassView = GlassBackgroundView()
+                        let localGlassView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
                         localGlassView.update(
                             size: targetFrame.size,
                             cornerRadius: 0.0,
@@ -1170,7 +1170,7 @@ public class AttachmentController: ViewController, MinimizableController {
                         containerView.update(bounds: CGRect(origin: .zero, size: initialFrame.size), topCornerRadius: 38.0, bottomCornerRadius: layout.deviceMetrics.screenCornerRadius - 2.0, boundsTransition: .immediate, cornersTransition: .immediate)
                         self.view.addSubview(containerView)
                         
-                        let localGlassView = GlassBackgroundView()
+                        let localGlassView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
                         localGlassView.update(
                             size: initialFrame.size,
                             cornerRadius: 0.0,

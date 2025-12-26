@@ -114,7 +114,7 @@ final class ModeComponent: Component {
         
         private var backgroundView = UIView()
         private var glassContainerView = GlassBackgroundContainerView()
-        private var selectionView = GlassBackgroundView()
+        private var selectionView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         private var itemViews: [Int32: ItemView] = [:]
         
         public func matches(tag: Any) -> Bool {

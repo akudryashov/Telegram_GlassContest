@@ -43,7 +43,7 @@ final class ChatUnblockInputPanelNode: ChatInputPanelNode {
         self.theme = theme
         self.strings = strings
         
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.backgroundView.isUserInteractionEnabled = false
         
         self.button = HighlightTrackingButton()

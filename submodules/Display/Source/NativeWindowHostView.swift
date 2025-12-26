@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import SwiftSignalKit
+import MetalView
 
 private let orientationChangeDuration: Double = UIDevice.current.userInterfaceIdiom == .pad ? 0.4 : 0.3
 
@@ -75,6 +76,11 @@ private func tracePreviewingHostView(view: UIView, point: CGPoint) -> (UIView & 
 }
 
 private final class WindowRootViewControllerView: UIView {
+    private var sub: SharedDisplayLinkDriverLink?
+
+    private let debugFPS = true
+    private var debugFPSMeter: DebugFPSMeter?
+
     override var frame: CGRect {
         get {
             return super.frame
@@ -84,6 +90,80 @@ private final class WindowRootViewControllerView: UIView {
             value.origin.y = 0.0
             super.frame = value
         }
+    }
+
+    override init(frame: CGRect = .zero) {
+        super.init(frame: frame)
+
+        if debugFPS {
+            let debugFPSMeter = DebugFPSMeter()
+
+            var prevValue = CACurrentMediaTime()
+            sub = SharedDisplayLinkDriver.shared.add(framesPerSecond: .max) { _ in
+                let currentValue = CACurrentMediaTime()
+                debugFPSMeter.setTimeInterval(currentValue - prevValue)
+                prevValue = currentValue
+            }
+            addSubview(debugFPSMeter)
+            self.debugFPSMeter = debugFPSMeter
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        debugFPSMeter?.frame = CGRect(x: bounds.width - 100, y: 0, width: 100, height: 32).offsetBy(dx: -20, dy: 40)
+    }
+}
+
+private final class DebugFPSMeter: UIView {
+    let label = UILabel()
+    var avg = 0.0
+    var count = 0
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        label.font = .systemFont(ofSize: 12)
+        label.textColor = .white
+        label.numberOfLines = 0
+        
+        backgroundColor = .black
+        layer.borderColor = UIColor.green.cgColor
+        layer.borderWidth = 2
+        addSubview(label)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        label.frame = bounds
+        label.textAlignment = .left
+    }
+    
+    func setTimeInterval(_ current: TimeInterval) {
+        count += 1
+        avg = (avg * Double(count - 1) + current) / Double(count)
+        
+        let currentFPS = toFPS(current)
+        label.text = """
+         cur: \(currentFPS)
+         avg: \(toFPS(current))
+        """
+        if currentFPS < 60 {
+            layer.borderColor = UIColor.red.cgColor
+        } else {
+            layer.borderColor = UIColor.green.cgColor
+        }
+    }
+    
+    private func toFPS(_ timeInterval: TimeInterval) -> Int {
+        Int(1.0 / max(timeInterval, 0.00001))
     }
 }
 

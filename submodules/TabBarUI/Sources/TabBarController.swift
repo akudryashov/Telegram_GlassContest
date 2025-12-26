@@ -284,9 +284,9 @@ open class TabBarControllerImpl: ViewController, TabBarController {
 
         if let currentController = self.currentController {
             currentController.willMove(toParent: self)
-            self.addChild(currentController)
             
             let commit = self.tabBarControllerNode.setCurrentControllerNode(currentController.displayNode)
+            self.addChild(currentController)
             if animated {
                 currentController.view.layer.animateScale(from: transitionScale, to: 1.0, duration: 0.15, delay: 0.1, timingFunction: kCAMediaTimingFunctionSpring)
                 currentController.view.layer.allowsGroupOpacity = true

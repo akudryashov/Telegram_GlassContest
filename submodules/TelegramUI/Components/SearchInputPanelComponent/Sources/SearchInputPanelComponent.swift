@@ -114,7 +114,7 @@ public final class SearchInputPanelComponent: Component {
             self.edgeEffectView = EdgeEffectView()
             
             self.containerView = GlassBackgroundContainerView()
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             self.textField = TextField()
             
             super.init(frame: frame)

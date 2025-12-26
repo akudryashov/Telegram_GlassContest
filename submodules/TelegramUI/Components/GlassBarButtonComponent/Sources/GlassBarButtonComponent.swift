@@ -203,7 +203,7 @@ public final class GlassBarButtonComponent: Component {
                     glassBackgroundView = current
                 } else {
                     glassBackgroundTransition = .immediate
-                    glassBackgroundView = GlassBackgroundView()
+                    glassBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
                     glassBackgroundView.isUserInteractionEnabled = false
                     self.glassContainerView.addSubview(glassBackgroundView)
                     self.glassBackgroundView = glassBackgroundView

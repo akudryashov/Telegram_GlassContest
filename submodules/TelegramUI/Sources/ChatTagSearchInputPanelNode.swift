@@ -93,8 +93,8 @@ final class ChatTagSearchInputPanelNode: ChatInputPanelNode {
     init(theme: PresentationTheme, alwaysShowTotalMessagesCount: Bool) {
         self.alwaysShowTotalMessagesCount = alwaysShowTotalMessagesCount
         
-        self.leftControlsBackgroundView = GlassBackgroundView()
-        self.rightControlsBackgroundView = GlassBackgroundView()
+        self.leftControlsBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
+        self.rightControlsBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         
         super.init()
         

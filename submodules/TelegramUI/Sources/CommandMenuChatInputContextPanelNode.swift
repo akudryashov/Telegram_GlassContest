@@ -76,7 +76,7 @@ final class CommandMenuChatInputContextPanelNode: ChatInputContextPanelNode {
     private let disposable = MetaDisposable()
     
     init(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, fontSize: PresentationFontSize, peerId: PeerId, chatPresentationContext: ChatPresentationContext) {
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.backgroundView.layer.anchorPoint = CGPoint()
         
         self.listView = ListView()

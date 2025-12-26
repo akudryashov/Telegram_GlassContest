@@ -141,7 +141,7 @@ final class VerticalListContextResultsChatInputContextPanelNode: ChatInputContex
     private var isLoadingMore: Bool = false
     
     override init(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, fontSize: PresentationFontSize, chatPresentationContext: ChatPresentationContext) {
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
         self.backgroundView.layer.anchorPoint = CGPoint()
         
         self.listView = ListView()

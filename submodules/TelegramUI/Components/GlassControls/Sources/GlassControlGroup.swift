@@ -85,7 +85,7 @@ public final class GlassControlGroupComponent: Component {
         private weak var state: EmptyComponentState?
 
         override public init(frame: CGRect) {
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
             
             super.init(frame: frame)
             

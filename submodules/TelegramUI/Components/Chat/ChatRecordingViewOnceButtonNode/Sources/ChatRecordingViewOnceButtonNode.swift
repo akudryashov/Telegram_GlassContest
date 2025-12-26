@@ -21,7 +21,7 @@ public final class ChatRecordingViewOnceButtonNode: HighlightTrackingButtonNode 
     public init(icon: Icon) {
         self.icon = icon
         
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
         self.backgroundView.isUserInteractionEnabled = false
         
         self.iconView = UIImageView()

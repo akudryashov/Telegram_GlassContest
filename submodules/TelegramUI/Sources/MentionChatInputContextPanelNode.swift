@@ -77,7 +77,7 @@ final class MentionChatInputContextPanelNode: ChatInputContextPanelNode {
     init(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, fontSize: PresentationFontSize, mode: MentionChatInputContextPanelMode, chatPresentationContext: ChatPresentationContext) {
         self.mode = mode
         
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
         self.backgroundView.layer.anchorPoint = CGPoint()
         
         self.listView = ListView()

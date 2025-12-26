@@ -2329,7 +2329,7 @@ private final class MenuComponent: Component {
         public override init(frame: CGRect) {
             self.buttonView = UIButton()
             self.containerView = GlassBackgroundContainerView()
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             
             super.init(frame: frame)
             
@@ -2618,7 +2618,7 @@ private final class DurationMenuComponent: Component {
         private var width: CGFloat?
         
         public override init(frame: CGRect) {
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             
             super.init(frame: frame)
             

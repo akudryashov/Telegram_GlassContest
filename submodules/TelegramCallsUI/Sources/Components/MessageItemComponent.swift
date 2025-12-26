@@ -97,7 +97,7 @@ final class MessageItemComponent: Component {
             self.container = UIView()
             self.container.transform = CGAffineTransform(scaleX: 1.0, y: -1.0)
             
-            self.background = GlassBackgroundView()
+            self.background = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
             
             self.avatarNode = AvatarNode(font: avatarPlaceholderFont(size: 12.0))
             self.avatarNode.hitTestSlop = UIEdgeInsets(top: -5.0, left: -5.0, bottom: -5.0, right: -8.0)

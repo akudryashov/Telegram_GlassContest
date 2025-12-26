@@ -333,7 +333,7 @@ final class BlobNode: ASDisplayNode {
         self.shapeLayer.transform = CATransform3DMakeScale(minScale, minScale, 1)
         
         if isCircle {
-            let backgroundView = GlassBackgroundView()
+            let backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             self.backgroundView = backgroundView
             self.shapeLayer.removeFromSuperlayer()
             self.view.addSubview(backgroundView)

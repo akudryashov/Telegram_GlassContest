@@ -241,7 +241,7 @@ public final class ChatFloatingTopicsPanel: Component {
                 if let current = self.sharedPanelBackgroundView {
                     sharedPanelBackgroundView = current
                 } else {
-                    sharedPanelBackgroundView = GlassBackgroundView()
+                    sharedPanelBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
                     self.sharedPanelBackgroundView = sharedPanelBackgroundView
                     self.containerView.contentView.insertSubview(sharedPanelBackgroundView, at: 0)
                 }

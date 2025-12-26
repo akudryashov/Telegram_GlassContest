@@ -634,7 +634,7 @@ private class WrapperBlurrredBackgroundView: UIView, TGModernConversationInputMi
         self.isDark = isDark
         self.glassTintColor = tintColor
         
-        let view = GlassBackgroundView()
+        let view = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
         view.frame = CGRect(origin: CGPoint(), size: size)
         view.update(size: size, cornerRadius: min(size.width, size.height) * 0.5, isDark: self.isDark, tintColor: .init(kind: .panel, color: self.glassTintColor), transition: .immediate)
         self.view = view

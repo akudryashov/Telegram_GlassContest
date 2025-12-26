@@ -40,7 +40,7 @@ final class InputIconButtonComponent: Component {
         private weak var state: EmptyComponentState?
         
         override init(frame: CGRect) {
-            self.backgroundView = GlassBackgroundView()
+            self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
             self.button = HighlightTrackingButton()
             self.iconView = GlassBackgroundView.ContentImageView()
             

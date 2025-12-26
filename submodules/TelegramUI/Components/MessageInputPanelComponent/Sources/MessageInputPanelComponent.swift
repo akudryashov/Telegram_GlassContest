@@ -1500,7 +1500,7 @@ public final class MessageInputPanelComponent: Component {
             switch component.style {
             case .gift:
                 if self.fieldGlassBackgroundView == nil {
-                    let fieldGlassBackgroundView = GlassBackgroundView(frame: fieldBackgroundFrame)
+                    let fieldGlassBackgroundView = GlassBackgroundView(frame: fieldBackgroundFrame, parentLayerID: .chat)
                     self.insertSubview(fieldGlassBackgroundView, aboveSubview: self.fieldBackgroundView)
                     self.fieldGlassBackgroundView = fieldGlassBackgroundView
                     
@@ -1513,7 +1513,7 @@ public final class MessageInputPanelComponent: Component {
                 }
             case .videoChat:
                 if self.fieldGlassBackgroundView == nil {
-                    let fieldGlassBackgroundView = GlassBackgroundView(frame: fieldBackgroundFrame)
+                    let fieldGlassBackgroundView = GlassBackgroundView(frame: fieldBackgroundFrame, parentLayerID: .chat)
                     self.insertSubview(fieldGlassBackgroundView, aboveSubview: self.fieldBackgroundView)
                     self.fieldGlassBackgroundView = fieldGlassBackgroundView
                     

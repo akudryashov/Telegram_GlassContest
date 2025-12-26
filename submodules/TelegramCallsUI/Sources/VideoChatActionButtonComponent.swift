@@ -126,7 +126,7 @@ final class VideoChatActionButtonComponent: Component {
         private var contentImage: UIImage?
         
         override init(frame: CGRect) {
-            self.background = GlassBackgroundView()
+            self.background = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
             
             super.init(frame: frame)
         }

@@ -575,6 +575,7 @@ public final class StoryPeerListItemComponent: Component {
             self.avatarContent.addSubview(self.avatarContainer)
             self.button.addSubview(self.avatarContent)
             
+            titleContainer.layer.isGeometryFlipped = true
             self.button.addSubview(self.titleContainer)
             
             self.avatarContent.layer.addSublayer(self.indicatorColorSeenLayer)

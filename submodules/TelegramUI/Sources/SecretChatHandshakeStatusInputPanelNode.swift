@@ -27,7 +27,7 @@ final class SecretChatHandshakeStatusInputPanelNode: ChatInputPanelNode {
         self.button.titleNode.maximumNumberOfLines = 2
         self.button.titleNode.truncationMode = .byTruncatingMiddle
         
-        self.titleBackground = GlassBackgroundView()
+        self.titleBackground = GlassBackgroundView(frame: CGRect(), parentLayerID: .chat)
         
         super.init()
         

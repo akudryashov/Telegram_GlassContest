@@ -301,7 +301,7 @@ public class GlassBackgroundView: UIView {
         }
     }
     
-    private let backgroundNode: NavigationBackgroundNode?
+    private let backgroundNode: GlassBackgroundNode?
     
     private let nativeView: UIVisualEffectView?
     private let nativeViewClippingContext: ClippingShapeContext?
@@ -328,8 +328,9 @@ public class GlassBackgroundView: UIView {
         
     public static var useCustomGlassImpl: Bool = false
     
-    public override init(frame: CGRect) {
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl {
+    public init(frame: CGRect, parentLayerID: MetalSharedLayerID?, storageLayerID: MetalSharedLayerID? = nil) {
+        // XXX: use 26.0+
+        if #available(iOS 27.0, *), !GlassBackgroundView.useCustomGlassImpl {
             self.backgroundNode = nil
             
             let glassEffect = UIGlassEffect(style: .regular)
@@ -346,14 +347,20 @@ public class GlassBackgroundView: UIView {
             self.foregroundView = nil
             self.shadowView = nil
         } else {
-            let backgroundNode = NavigationBackgroundNode(color: .black, enableBlur: true, customBlurRadius: 8.0)
-            self.backgroundNode = backgroundNode
+            do {
+                self.backgroundNode = try M26BackgroundNode(
+                    parentLayerID: parentLayerID,
+                    storageLayerID: storageLayerID
+                )
+                self.foregroundView = nil
+            } catch {
+                self.backgroundNode = NavigationBackgroundNode(color: .black)
+                self.foregroundView = UIImageView()
+            }
+            self.shadowView = UIImageView()
             self.nativeView = nil
             self.nativeViewClippingContext = nil
             self.nativeParamsView = nil
-            self.foregroundView = UIImageView()
-            
-            self.shadowView = UIImageView()
         }
         
         self.maskContainerView = UIView()
@@ -401,7 +408,11 @@ public class GlassBackgroundView: UIView {
         }
         return nil
     }
-        
+
+    public func update(touchX: CGFloat?) {
+        backgroundNode?.update(touchX: touchX)
+    }
+
     public func update(size: CGSize, cornerRadius: CGFloat, isDark: Bool, tintColor: TintColor, isInteractive: Bool = false, transition: ComponentTransition) {
         self.update(size: size, shape: .roundedRect(cornerRadius: cornerRadius), isDark: isDark, tintColor: tintColor, isInteractive: isInteractive, transition: transition)
     }
@@ -418,13 +429,26 @@ public class GlassBackgroundView: UIView {
             }
         }
         if let backgroundNode = self.backgroundNode {
-            backgroundNode.updateColor(color: .clear, forceKeepBlur: tintColor.color.alpha != 1.0, transition: transition.containedViewLayoutTransition)
-            
+            backgroundNode.updateColor(
+                color: .clear,
+                isDark: isDark,
+                enableBlur: nil,
+                enableSaturation: nil,
+                forceKeepBlur: tintColor.color.alpha != 1.0,
+                transition: transition.containedViewLayoutTransition
+            )
+
             switch shape {
             case let .roundedRect(cornerRadius):
-                backgroundNode.update(size: size, cornerRadius: cornerRadius, transition: transition.containedViewLayoutTransition)
+                backgroundNode.update(
+                    size: size,
+                    cornerRadius: cornerRadius,
+                    transition: transition.containedViewLayoutTransition,
+                    beginWithCurrentState: true
+                )
             }
             transition.setFrame(view: backgroundNode.view, frame: CGRect(origin: CGPoint(), size: size))
+            return
         }
         
         let shadowInset: CGFloat = 32.0
@@ -925,7 +949,7 @@ public final class GlassBackgroundComponent: Component {
     }
     
     public func makeView() -> View {
-        return View()
+        return View(frame: CGRect(), parentLayerID: nil)
     }
     
     public func update(view: View, availableSize: CGSize, state: EmptyComponentState, environment: Environment<EnvironmentType>, transition: ComponentTransition) -> CGSize {

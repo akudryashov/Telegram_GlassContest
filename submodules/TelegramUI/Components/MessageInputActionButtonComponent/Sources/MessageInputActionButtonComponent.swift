@@ -526,7 +526,7 @@ public final class MessageInputActionButtonComponent: Component {
                 if let current = self.backgroundView {
                     backgroundView = current
                 } else {
-                    backgroundView = GlassBackgroundView()
+                    backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
                     self.button.view.insertSubview(backgroundView, at: 0)
                     self.backgroundView = backgroundView
                 }

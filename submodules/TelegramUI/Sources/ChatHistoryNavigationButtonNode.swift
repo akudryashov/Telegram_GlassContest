@@ -56,7 +56,7 @@ class ChatHistoryNavigationButtonNode: ContextControllerSourceNode {
         self.containerNode = ContextExtractedContentContainingNode()
         self.buttonNode = HighlightTrackingButtonNode()
 
-        self.backgroundView = GlassBackgroundView()
+        self.backgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         
         self.imageView = GlassBackgroundView.ContentImageView()
         switch type {
@@ -70,7 +70,7 @@ class ChatHistoryNavigationButtonNode: ContextControllerSourceNode {
             self.imageView.image = PresentationResourcesChat.chatHistoryReactionsButtonImage(theme)
         }
         
-        self.badgeBackgroundView = GlassBackgroundView()
+        self.badgeBackgroundView = GlassBackgroundView(frame: CGRect(), parentLayerID: nil)
         self.badgeBackgroundView.alpha = 0.0
         
         self.badgeTextNode = ImmediateAnimatedCountLabelNode()
